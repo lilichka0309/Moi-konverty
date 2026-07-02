@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7c3aed" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Мої конверти</title>
+  <style>
+    :root{--bg:#f6f3ff;--card:#fff;--ink:#1f1933;--muted:#6b637d;--brand:#7c3aed;--soft:#ede9fe;--red:#dc2626;--green:#16a34a;--yellow:#ca8a04;--line:#e7e1f7}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#f3edff,#fff);color:var(--ink)}
+    .app{max-width:760px;margin:0 auto;padding:18px 14px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    h1{font-size:26px;margin:0}.pill{background:var(--soft);color:var(--brand);border-radius:999px;padding:7px 12px;font-weight:700;font-size:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 10px 30px rgba(80,50,130,.08)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid5{display:grid;grid-template-columns:1fr;gap:10px}
+    input,select,button,textarea{font:inherit;border-radius:14px;border:1px solid var(--line);padding:12px;background:#fff;color:var(--ink)}
+    input,select,textarea{width:100%}button{border:none;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}button.secondary{background:var(--soft);color:var(--brand)}button.danger{background:#fee2e2;color:var(--red)}button.small{padding:8px 10px;border-radius:10px;font-size:13px}
+    label{font-size:13px;color:var(--muted);font-weight:700}.muted{color:var(--muted);font-size:14px}.big{font-size:28px;font-weight:900}.money{font-weight:900}.warn{color:var(--red);font-weight:800}.ok{color:var(--green);font-weight:800}
+    .env{padding:15px;border-radius:18px;border:1px solid var(--line);background:#fff}.env h3{margin:0 0 7px;font-size:18px}.bar{height:9px;background:#eee;border-radius:999px;overflow:hidden;margin:9px 0}.fill{height:100%;background:var(--brand);width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px}.stat{background:#faf8ff;border-radius:12px;padding:8px}.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:2}.nav-inner{max-width:760px;width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px}.nav button{background:transparent;color:var(--muted);font-size:12px;padding:8px 2px}.nav button.active{color:var(--brand);background:var(--soft)}.section{display:none}.section.active{display:block}.item{border:1px solid var(--line);border-radius:16px;padding:10px;margin:8px 0;background:#fff}.item-top{display:flex;justify-content:space-between;gap:10px}.right{text-align:right}.hidden{display:none}.carrybox{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:16px;padding:12px;margin:10px 0}@media(min-width:680px){.grid5{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>💌 Мої конверти</h1><span class="pill" id="monthPill"></span></div>
+
+  <section id="home" class="section active">
+    <div class="card">
+      <label>Місяць</label>
+      <div class="row"><select id="monthSelect"></select><button class="secondary" onclick="newNextMonth()">Новий місяць</button></div>
+      <p class="muted">Залишки можна перенести в наступний місяць: у ті самі конверти, у заощадження або вручну.</p>
+    </div>
+    <div class="card">
+      <div class="muted">Залишилось всього</div><div class="big" id="totalLeft">0 грн</div>
+      <div class="grid" style="margin-top:10px"><div><div class="muted">Нараховано</div><div class="money" id="totalBudget">0 грн</div></div><div><div class="muted">Витрачено</div><div class="money" id="totalSpent">0 грн</div></div></div>
+    </div>
+    <div id="envelopes" class="grid5"></div>
+  </section>
+
+  <section id="income" class="section">
+    <div class="card"><h2>➕ Додати дохід</h2><div class="grid"><div><label>Сума</label><input id="incomeAmount" inputmode="decimal" placeholder="Наприклад 19190"></div><div><label>Дата</label><input id="incomeDate" type="date"></div></div><label>Коментар</label><input id="incomeNote" placeholder="Зарплата, підробіток..."><button onclick="addIncome()" style="width:100%;margin-top:10px">Розподілити дохід</button><p id="percentMsg" class="muted"></p></div>
+    <div class="card"><h2>Історія доходів</h2><div id="incomeList"></div></div>
+  </section>
+
+  <section id="expense" class="section">
+    <div class="card"><h2>➖ Додати витрату</h2><div class="grid"><div><label>Конверт</label><select id="expenseCat"></select></div><div><label>Сума</label><input id="expenseAmount" inputmode="decimal" placeholder="Наприклад 350"></div></div><div class="grid"><div><label>Дата</label><input id="expenseDate" type="date"></div><div><label>Коментар, необов'язково</label><input id="expenseNote" placeholder="АТБ, ліки..."></div></div><button onclick="addExpense()" style="width:100%;margin-top:10px">Записати витрату</button></div>
+    <div class="card"><h2>Історія витрат</h2><div id="expenseList"></div></div>
+  </section>
+
+  <section id="settings" class="section">
+    <div class="card"><h2>⚙️ Категорії та відсотки</h2><p class="muted">Сума всіх відсотків має бути 100%. Назви можна змінювати.</p><div id="catSettings"></div><p id="settingsMsg"></p><button onclick="saveCategories()" style="width:100%">Зберегти налаштування</button></div>
+    <div class="card"><h2>🔄 Перенесення залишків</h2><p class="muted">Натисни “Новий місяць” на головному екрані. Додаток запропонує, що зробити з невитраченими грошима.</p></div>
+  </section>
+
+  <section id="backup" class="section">
+    <div class="card"><h2>🧷 Резервна копія</h2><button onclick="exportData()" style="width:100%">Зберегти копію у файл</button><p class="muted">Це потрібно, щоб не загубити дані при зміні телефону або очищенні браузера.</p><label>Відновити з файлу</label><input type="file" id="importFile" accept="application/json" onchange="importData(event)"></div>
+    <div class="card"><h2>🧹 Обережно</h2><button class="danger" onclick="resetAll()" style="width:100%">Повністю очистити додаток</button></div>
+  </section>
+</div>
+
+<div class="nav"><div class="nav-inner"><button class="active" onclick="show('home',this)">🏠<br>Головна</button><button onclick="show('income',this)">➕<br>Дохід</button><button onclick="show('expense',this)">➖<br>Витрати</button><button onclick="show('settings',this)">⚙️<br>Відсотки</button><button onclick="show('backup',this)">🧷<br>Копія</button></div></div>
+
+<script>
+const KEY='konvertyAppV2';
+const defaultCats=[
+ {id:'must',name:"Обов'язкові витрати",percent:50,emoji:'🏠'},
+ {id:'personal',name:'Особисті витрати',percent:20,emoji:'🛍️'},
+ {id:'goals',name:'Великі цілі',percent:10,emoji:'🎯'},
+ {id:'save',name:'Заощадження',percent:15,emoji:'💰'},
+ {id:'reserve',name:'Резерв',percent:5,emoji:'🚑'}
+];
+let data=load();
+function today(){return new Date().toISOString().slice(0,10)}
+function monthKey(d=new Date()){return d.toISOString().slice(0,7)}
+function monthName(k){const [y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleDateString('uk-UA',{month:'long',year:'numeric'})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function parseMoney(v){return Math.max(0,Number(String(v).replace(',','.'))||0)}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString('uk-UA',{minimumFractionDigits:0,maximumFractionDigits:2})+' грн'}
+function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){} if(!d){d={cats:defaultCats, currentMonth:monthKey(), months:{}}} ensureMonth(d.currentMonth,d); return d}
+function save(){localStorage.setItem(KEY,JSON.stringify(data)); render()}
+function ensureMonth(k,d=data){if(!d.months[k]) d.months[k]={incomes:[],expenses:[],carry:{}}; d.cats.forEach(c=>{if(d.months[k].carry[c.id]==null)d.months[k].carry[c.id]=0})}
+function current(){ensureMonth(data.currentMonth);return data.months[data.currentMonth]}
+function percentSum(){return data.cats.reduce((s,c)=>s+Number(c.percent||0),0)}
+function calc(k=data.currentMonth){ensureMonth(k); const m=data.months[k]; let by={}; data.cats.forEach(c=>by[c.id]={carry:+(m.carry[c.id]||0), income:0, spent:0}); m.incomes.forEach(i=>data.cats.forEach(c=>by[c.id].income += i.amount*c.percent/100)); m.expenses.forEach(e=>{if(by[e.cat]) by[e.cat].spent += e.amount}); return by}
+function show(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
+function render(){ensureMonth(data.currentMonth); document.getElementById('monthPill').textContent=monthName(data.currentMonth); renderMonths(); renderHome(); renderForms(); renderLists(); renderSettings();}
+function renderMonths(){const sel=document.getElementById('monthSelect'); const keys=Object.keys(data.months).sort(); sel.innerHTML=keys.map(k=>`<option value="${k}" ${k==data.currentMonth?'selected':''}>${monthName(k)}</option>`).join(''); sel.onchange=()=>{data.currentMonth=sel.value; save()}}
+function renderHome(){const by=calc(); let totalBudget=0,totalSpent=0,totalLeft=0; const wrap=document.getElementById('envelopes'); wrap.innerHTML=''; data.cats.forEach(c=>{const b=by[c.id]; const budget=b.carry+b.income; const left=budget-b.spent; totalBudget+=budget; totalSpent+=b.spent; totalLeft+=left; const used=budget>0?Math.min(100,b.spent/budget*100):0; const div=document.createElement('div'); div.className='env'; div.innerHTML=`<h3>${c.emoji} ${c.name}</h3><div class="muted">${c.percent}% від кожного доходу</div><div class="bar"><div class="fill" style="width:${used}%"></div></div><div class="stats"><div class="stat">Було<br><b>${fmt(budget)}</b></div><div class="stat">Витрачено<br><b>${fmt(b.spent)}</b></div><div class="stat">Залишилось<br><b class="${left<0?'warn':'ok'}">${fmt(left)}</b></div></div><button class="secondary small" style="width:100%;margin-top:9px" onclick="quickExpense('${c.id}')">Витрата з цього конверта</button>`; wrap.appendChild(div)}); document.getElementById('totalBudget').textContent=fmt(totalBudget); document.getElementById('totalSpent').textContent=fmt(totalSpent); document.getElementById('totalLeft').textContent=fmt(totalLeft)}
+function renderForms(){document.getElementById('incomeDate').value ||= today(); document.getElementById('expenseDate').value ||= today(); document.getElementById('expenseCat').innerHTML=data.cats.map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join(''); const msg=document.getElementById('percentMsg'); msg.innerHTML=percentSum()==100?'<span class="ok">Відсотки разом: 100%</span>':'<span class="warn">Увага: відсотки разом не 100%. Дохід краще не додавати, поки не виправиш.</span>'}
+function renderLists(){const m=current(); const inc=document.getElementById('incomeList'); inc.innerHTML=m.incomes.length?m.incomes.slice().reverse().map(i=>`<div class="item"><div class="item-top"><div><b>${fmt(i.amount)}</b><div class="muted">${i.date||''} ${i.note||''}</div></div><div><button class="secondary small" onclick="editIncome('${i.id}')">Ред.</button> <button class="danger small" onclick="delIncome('${i.id}')">×</button></div></div></div>`).join(''):'<p class="muted">Доходів ще немає.</p>'; const exp=document.getElementById('expenseList'); exp.innerHTML=m.expenses.length?m.expenses.slice().reverse().map(e=>{const c=data.cats.find(x=>x.id==e.cat)||{};return `<div class="item"><div class="item-top"><div><b>${fmt(e.amount)}</b> — ${c.emoji||''} ${c.name||''}<div class="muted">${e.date||''} ${e.note||''}</div></div><div><button class="secondary small" onclick="editExpense('${e.id}')">Ред.</button> <button class="danger small" onclick="delExpense('${e.id}')">×</button></div></div></div>`}).join(''):'<p class="muted">Витрат ще немає.</p>'}
+function renderSettings(){const box=document.getElementById('catSettings'); box.innerHTML=data.cats.map(c=>`<div class="carrybox"><div class="grid"><div><label>Назва</label><input data-id="${c.id}" data-field="name" value="${c.name}"></div><div><label>Відсоток</label><input data-id="${c.id}" data-field="percent" inputmode="decimal" value="${c.percent}"></div></div></div>`).join(''); document.getElementById('settingsMsg').innerHTML=percentSum()==100?'<span class="ok">Разом 100%</span>':`<span class="warn">Зараз разом ${percentSum()}%. Треба 100%.</span>`}
+function addIncome(){if(percentSum()!=100){alert('Спочатку зроби, щоб відсотки разом були 100%.');return} const amount=parseMoney(incomeAmount.value); if(!amount)return alert('Введи суму доходу'); current().incomes.push({id:uid(),amount,date:incomeDate.value||today(),note:incomeNote.value.trim()}); incomeAmount.value=''; incomeNote.value=''; save()}
+function addExpense(){const amount=parseMoney(expenseAmount.value); if(!amount)return alert('Введи суму витрати'); current().expenses.push({id:uid(),cat:expenseCat.value,amount,date:expenseDate.value||today(),note:expenseNote.value.trim()}); expenseAmount.value=''; expenseNote.value=''; save()}
+function quickExpense(cat){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('expense').classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.nav button')[2].classList.add('active');render();expenseCat.value=cat;expenseAmount.focus()}
+function delIncome(id){if(confirm('Видалити цей дохід?')){current().incomes=current().incomes.filter(x=>x.id!==id);save()}}
+function delExpense(id){if(confirm('Видалити цю витрату?')){current().expenses=current().expenses.filter(x=>x.id!==id);save()}}
+function editIncome(id){const i=current().incomes.find(x=>x.id==id); if(!i)return; const n=parseMoney(prompt('Нова сума доходу:',i.amount)); if(n){i.amount=n;i.note=prompt('Коментар:',i.note||'')||'';save()}}
+function editExpense(id){const e=current().expenses.find(x=>x.id==id); if(!e)return; const n=parseMoney(prompt('Нова сума витрати:',e.amount)); if(n){e.amount=n;e.note=prompt('Коментар:',e.note||'')||'';save()}}
+function saveCategories(){document.querySelectorAll('#catSettings input').forEach(inp=>{const c=data.cats.find(x=>x.id==inp.dataset.id); if(inp.dataset.field=='name')c.name=inp.value.trim()||c.name; if(inp.dataset.field=='percent')c.percent=parseMoney(inp.value)}); save(); if(percentSum()!=100) alert('Зараз разом не 100%. Виправ відсотки перед додаванням нового доходу.')}
+function nextMonthKey(k){const [y,m]=k.split('-').map(Number); return new Date(y,m,1).toISOString().slice(0,7)}
+function newNextMonth(){const from=data.currentMonth, to=nextMonthKey(from); ensureMonth(to); const by=calc(from); const choice=prompt('Що зробити із залишками?\n1 — перенести в ті самі конверти\n2 — усе перекинути в Заощадження\n3 — вручну\n0 — не переносити','1'); if(choice===null)return; data.months[to].carry={}; data.cats.forEach(c=>data.months[to].carry[c.id]=0); if(choice=='1'){data.cats.forEach(c=>data.months[to].carry[c.id]=Math.max(0,(by[c.id].carry+by[c.id].income-by[c.id].spent)))} else if(choice=='2'){let sum=0;data.cats.forEach(c=>sum+=Math.max(0,(by[c.id].carry+by[c.id].income-by[c.id].spent))); const saveCat=data.cats.find(c=>c.id=='save')||data.cats[0]; data.months[to].carry[saveCat.id]=sum} else if(choice=='3'){data.cats.forEach(c=>{const left=Math.max(0,(by[c.id].carry+by[c.id].income-by[c.id].spent)); const n=parseMoney(prompt(`Скільки перенести для «${c.name}»? Доступно: ${fmt(left)}`,left)); data.months[to].carry[c.id]=Math.min(n,left)})} data.currentMonth=to; save()}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='moyi-konverty-backup.json'; a.click(); URL.revokeObjectURL(a.href)}
+function importData(e){const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const d=JSON.parse(r.result); if(!d.cats||!d.months) throw new Error(); data=d; save(); alert('Дані відновлено')}catch(err){alert('Не вдалося прочитати файл')}}; r.readAsText(f)}
+function resetAll(){if(confirm('Точно очистити всі доходи, витрати і налаштування?')){localStorage.removeItem(KEY);data=load();render()}}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+render();
+</script>
+</body>
+</html>
